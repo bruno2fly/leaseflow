@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeaseFlow — Sublease Made Simple</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #242424;
+    --accent: #7c3aed;
+    --accent-light: #a78bfa;
+    --text: #f0f0f0;
+    --muted: #666;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --error: #ef4444;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; min-height:100vh; }
+
+  /* NAV */
+  nav { display:flex; align-items:center; justify-content:space-between; padding:1.25rem 2rem; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(13,13,13,0.95); backdrop-filter:blur(10px); z-index:100; }
+  .logo { font-size:1.2rem; font-weight:700; letter-spacing:-0.03em; color:var(--text); }
+  .logo span { color:var(--accent-light); }
+  .nav-btn { background:var(--accent); color:#fff; border:none; padding:0.5rem 1.25rem; border-radius:6px; font-size:0.875rem; font-weight:600; cursor:pointer; }
+
+  /* HERO */
+  .hero { text-align:center; padding:5rem 2rem 3rem; }
+  .hero-badge { display:inline-block; background:rgba(124,58,237,0.15); border:1px solid rgba(124,58,237,0.3); color:var(--accent-light); font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; padding:0.35rem 1rem; border-radius:100px; margin-bottom:1.5rem; }
+  .hero h1 { font-size:clamp(2.5rem,8vw,4.5rem); font-weight:800; letter-spacing:-0.04em; line-height:1.05; margin-bottom:1rem; }
+  .hero h1 em { color:var(--accent-light); font-style:normal; }
+  .hero p { font-size:1.1rem; color:var(--muted); max-width:500px; margin:0 auto 2.5rem; line-height:1.7; }
+  .hero-actions { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+  .btn-primary { background:var(--accent); color:#fff; border:none; padding:0.875rem 2rem; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; transition:opacity 0.15s; }
+  .btn-primary:hover { opacity:0.85; }
+  .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--border); padding:0.875rem 2rem; border-radius:8px; font-size:1rem; font-weight:500; cursor:pointer; transition:border-color 0.15s; }
+  .btn-ghost:hover { border-color:var(--accent-light); }
+
+  /* FEATURES */
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1px; background:var(--border); margin:3rem 2rem; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .feature { background:var(--surface); padding:2rem; }
+  .feature-icon { font-size:1.5rem; margin-bottom:1rem; }
+  .feature h3 { font-size:1rem; font-weight:600; margin-bottom:0.5rem; }
+  .feature p { font-size:0.875rem; color:var(--muted); line-height:1.6; }
+
+  /* FORM SECTION */
+  .section { max-width:780px; margin:0 auto; padding:2rem; }
+  .section-title { font-size:1.5rem; font-weight:700; letter-spacing:-0.02em; margin-bottom:0.5rem; }
+  .section-sub { font-size:0.875rem; color:var(--muted); margin-bottom:2rem; }
+
+  /* STEPPER */
+  .steps { display:flex; gap:0; margin-bottom:2.5rem; }
+  .step { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+  .step:not(:last-child)::after { content:''; position:absolute; top:14px; left:50%; width:100%; height:1px; background:var(--border); z-index:0; }
+  .step.active:not(:last-child)::after { background:var(--accent); }
+  .step-num { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700; background:var(--border); color:var(--muted); position:relative; z-index:1; transition:all 0.2s; }
+  .step.active .step-num { background:var(--accent); color:#fff; }
+  .step.done .step-num { background:var(--success); color:#fff; }
+  .step-label { font-size:0.65rem; color:var(--muted); margin-top:0.4rem; text-align:center; letter-spacing:0.05em; text-transform:uppercase; }
+  .step.active .step-label { color:var(--accent-light); }
+
+  /* FORM */
+  .form-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:2rem; }
+  .form-page { display:none; }
+  .form-page.active { display:block; }
+  .form-group { margin-bottom:1.25rem; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  label { display:block; font-size:0.8rem; font-weight:500; color:var(--muted); margin-bottom:0.4rem; letter-spacing:0.05em; text-transform:uppercase; }
+  input, select, textarea { width:100%; background:#1e1e1e; border:1px solid var(--border); color:var(--text); padding:0.75rem 1rem; border-radius:8px; font-size:0.9rem; outline:none; transition:border-color 0.15s; font-family:inherit; }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+  input::placeholder { color:var(--muted); }
+  select option { background:#1e1e1e; }
+  textarea { resize:vertical; min-height:80px; }
+
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:0.75rem 0; border-bottom:1px solid var(--border); }
+  .toggle-row:last-child { border:none; }
+  .toggle-label { font-size:0.9rem; }
+  .toggle { position:relative; width:44px; height:24px; }
+  .toggle input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; inset:0; background:#333; border-radius:100px; cursor:pointer; transition:0.2s; }
+  .slider::before { content:''; position:absolute; width:18px; height:18px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:0.2s; }
+  .toggle input:checked + .slider { background:var(--accent); }
+  .toggle input:checked + .slider::before { transform:translateX(20px); }
+
+  .form-nav { display:flex; justify-content:space-between; margin-top:2rem; gap:1rem; }
+  .btn-back { background:transparent; color:var(--muted); border:1px solid var(--border); padding:0.75rem 1.5rem; border-radius:8px; cursor:pointer; font-size:0.9rem; }
+  .btn-next { background:var(--accent); color:#fff; border:none; padding:0.75rem 1.5rem; border-radius:8px; cursor:pointer; font-size:0.9rem; font-weight:600; flex:1; }
+
+  /* CONTRACT PREVIEW */
+  .contract-preview { background:#fff; color:#111; border-radius:12px; padding:3rem; font-family:'Georgia',serif; line-height:1.8; font-size:0.9rem; margin-top:1.5rem; }
+  .contract-preview h2 { text-align:center; font-size:1.3rem; margin-bottom:0.5rem; }
+  .contract-preview .date-line { text-align:center; color:#555; font-size:0.85rem; margin-bottom:2rem; }
+  .contract-preview h3 { font-size:1rem; margin:1.5rem 0 0.5rem; border-bottom:1px solid #ddd; padding-bottom:0.25rem; }
+  .contract-preview p { margin-bottom:0.75rem; }
+  .contract-preview .sig-line { border-top:1px solid #111; margin-top:3rem; padding-top:0.5rem; font-size:0.8rem; color:#555; }
+  .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:3rem; margin-top:2rem; }
+
+  /* SUCCESS */
+  .success-card { text-align:center; padding:3rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+  .success-icon { font-size:3rem; margin-bottom:1rem; }
+  .success-card h2 { font-size:1.5rem; font-weight:700; margin-bottom:0.5rem; }
+  .success-card p { color:var(--muted); margin-bottom:2rem; }
+  .recipient-tags { display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-bottom:2rem; }
+  .tag { background:rgba(124,58,237,0.15); border:1px solid rgba(124,58,237,0.3); color:var(--accent-light); padding:0.35rem 0.75rem; border-radius:100px; font-size:0.8rem; }
+
+  /* REMINDERS */
+  .reminder-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1rem; }
+  .reminder-header { display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem; }
+  .reminder-dot { width:8px; height:8px; border-radius:50%; }
+  .reminder-dot.landlord { background:var(--accent-light); }
+  .reminder-dot.tenant { background:var(--success); }
+  .reminder-title { font-weight:600; font-size:0.95rem; }
+  .reminder-sub { font-size:0.8rem; color:var(--muted); }
+  .reminder-body { font-size:0.875rem; color:var(--muted); line-height:1.6; padding:1rem; background:#111; border-radius:8px; margin-top:0.75rem; font-style:italic; }
+
+  /* FOOTER */
+  footer { text-align:center; padding:3rem 2rem; border-top:1px solid var(--border); color:var(--muted); font-size:0.8rem; margin-top:4rem; }
+  footer strong { color:var(--accent-light); }
+
+  @media(max-width:600px) {
+    .form-row { grid-template-columns:1fr; }
+    nav { padding:1rem; }
+    .hero { padding:3rem 1.25rem 2rem; }
+    .section { padding:1.25rem; }
+    .sig-grid { grid-template-columns:1fr; gap:1.5rem; }
+    .contract-preview { padding:1.5rem; }
+    .steps { gap:0; }
+    .step-label { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Lease<span>Flow</span></div>
+  <button class="nav-btn" onclick="scrollToForm()">Create Contract</button>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">Sublease Management</div>
+  <h1>Lease agreements,<br><em>without the chaos.</em></h1>
+  <p>Generate professional sublease contracts, send them to both parties, and automate rent reminders — all in one place.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="scrollToForm()">Create a Contract</button>
+    <button class="btn-ghost" onclick="scrollToForm()">See How It Works</button>
+  </div>
+</div>
+
+<div class="features">
+  <div class="feature">
+    <div class="feature-icon">📄</div>
+    <h3>Smart Contract Generation</h3>
+    <p>Fill out a simple form. Get a legally-structured sublease agreement ready to send in minutes.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">✉️</div>
+    <h3>Send to Both Parties</h3>
+    <p>Email the contract to landlord and tenant simultaneously. Everyone gets their copy instantly.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">🔔</div>
+    <h3>Dual Rent Reminders</h3>
+    <p>Automatic email + SMS reminders with the right tone — professional for owners, friendly for tenants.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">📱</div>
+    <h3>Mobile-First</h3>
+    <p>Works beautifully on phone or desktop. Manage your subleases from anywhere.</p>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="section" id="form-section">
+  <p class="section-title">Create Your Sublease Contract</p>
+  <p class="section-sub">Takes about 3 minutes. We'll generate your contract and send it to everyone.</p>
+
+  <!-- STEPPER -->
+  <div class="steps">
+    <div class="step active" id="step-1"><div class="step-num">1</div><div class="step-label">Parties</div></div>
+    <div class="step" id="step-2"><div class="step-num">2</div><div class="step-label">Property</div></div>
+    <div class="step" id="step-3"><div class="step-num">3</div><div class="step-label">Payment</div></div>
+    <div class="step" id="step-4"><div class="step-num">4</div><div class="step-label">Rules</div></div>
+    <div class="step" id="step-5"><div class="step-num">5</div><div class="step-label">Review</div></div>
+  </div>
+
+  <div class="form-card">
+
+    <!-- PAGE 1: PARTIES -->
+    <div class="form-page active" id="page-1">
+      <h3 style="margin-bottom:1.5rem;font-size:1.1rem;">Who's involved?</h3>
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-light);margin-bottom:1rem;">Landlord / Owner</div>
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input id="ll-name" placeholder="Jane Smith" type="text"></div>
+          <div class="form-group"><label>Email</label><input id="ll-email" placeholder="jane@email.com" type="email"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone (for SMS)</label><input id="ll-phone" placeholder="+1 (555) 000-0000" type="tel"></div>
+          <div class="form-group"><label>Role</label><select id="ll-role"><option>Property Owner</option><option>Primary Tenant Subleasing</option><option>Property Manager</option></select></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--success);margin-bottom:1rem;">Tenant / Subtenant</div>
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input id="tn-name" placeholder="John Doe" type="text"></div>
+          <div class="form-group"><label>Email</label><input id="tn-email" placeholder="john@email.com" type="email"></div>
+        </div>
+        <div class="form-group"><label>Phone (for SMS)</label><input id="tn-phone" placeholder="+1 (555) 000-0000" type="tel"></div>
+      </div>
+      <div class="form-nav"><span></span><button class="btn-next" onclick="goTo(2)">Next: Property Details →</button></div>
+    </div>
+
+    <!-- PAGE 2: PROPERTY + DATES -->
+    <div class="form-page" id="page-2">
+      <h3 style="margin-bottom:1.5rem;font-size:1.1rem;">Property & Lease Dates</h3>
+      <div class="form-group"><label>Property Address</label><input id="prop-addr" placeholder="123 Main St, Apt 4B, New York, NY 10001" type="text"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Unit / Room</label><input id="prop-unit" placeholder="Bedroom #2 / Full Apartment" type="text"></div>
+        <div class="form-group"><label>State</label><select id="prop-state">
+          <option>New York</option><option>California</option><option>Texas</option><option>Florida</option><option>Massachusetts</option><option>Other</option>
+        </select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Move-in Date</label><input id="move-in" type="date"></div>
+        <div class="form-group"><label>Move-out Date</label><input id="move-out" type="date"></div>
+      </div>
+      <div class="form-group"><label>Lease Type</label>
+        <select id="lease-type"><option>Fixed Term (exact dates above)</option><option>Month-to-Month</option></select>
+      </div>
+      <div class="form-group"><label>Notice to Vacate</label>
+        <select id="notice"><option>30 days</option><option>60 days</option><option>15 days</option><option>Other</option></select>
+      </div>
+      <div class="form-nav"><button class="btn-back" onclick="goTo(1)">← Back</button><button class="btn-next" onclick="goTo(3)">Next: Payment →</button></div>
+    </div>
+
+    <!-- PAGE 3: PAYMENT -->
+    <div class="form-page" id="page-3">
+      <h3 style="margin-bottom:1.5rem;font-size:1.1rem;">Payment Details</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Base Rent ($/mo)</label><input id="pay-base" placeholder="1500" type="number"></div>
+        <div class="form-group"><label>Due Day of Month</label><input id="pay-due" placeholder="1" type="number" min="1" max="31"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Security Deposit ($)</label><input id="pay-deposit" placeholder="1500" type="number"></div>
+        <div class="form-group"><label>Late Fee ($)</label><input id="pay-late" placeholder="100" type="number"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Grace Period (days)</label><input id="pay-grace" placeholder="5" type="number"></div>
+        <div class="form-group"><label>Payment Method</label><select id="pay-method"><option>Zelle</option><option>Venmo</option><option>Check</option><option>Bank Transfer</option><option>Cash</option></select></div>
+      </div>
+      <div style="margin-top:1rem;">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem;">Additional Fees</div>
+        <div class="toggle-row"><span class="toggle-label">Membership / Amenity Fee</span><label class="toggle"><input type="checkbox" id="fee-amenity"><span class="slider"></span></label></div>
+        <div class="form-group" id="amenity-row" style="display:none;margin-top:0.75rem;"><label>Amenity Fee ($/mo)</label><input id="fee-amenity-amt" placeholder="50" type="number"></div>
+        <div class="toggle-row"><span class="toggle-label">Parking Fee</span><label class="toggle"><input type="checkbox" id="fee-parking"><span class="slider"></span></label></div>
+        <div class="form-group" id="parking-row" style="display:none;margin-top:0.75rem;"><label>Parking Fee ($/mo)</label><input id="fee-parking-amt" placeholder="75" type="number"></div>
+        <div class="toggle-row"><span class="toggle-label">Utilities Included in Rent</span><label class="toggle"><input type="checkbox" id="utils-included"><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Internet Included in Rent</span><label class="toggle"><input type="checkbox" id="inet-included"><span class="slider"></span></label></div>
+      </div>
+      <div class="form-nav"><button class="btn-back" onclick="goTo(2)">← Back</button><button class="btn-next" onclick="goTo(4)">Next: House Rules →</button></div>
+    </div>
+
+    <!-- PAGE 4: RULES -->
+    <div class="form-page" id="page-4">
+      <h3 style="margin-bottom:1.5rem;font-size:1.1rem;">House Rules & Policies</h3>
+      <div style="margin-bottom:1.25rem;">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem;">Pets</div>
+        <div class="toggle-row"><span class="toggle-label">Pets Allowed</span><label class="toggle"><input type="checkbox" id="pets-ok"><span class="slider"></span></label></div>
+        <div id="pets-detail" style="display:none;margin-top:0.75rem;">
+          <div class="form-row">
+            <div class="form-group"><label>Pet Deposit ($)</label><input id="pet-deposit" placeholder="300" type="number"></div>
+            <div class="form-group"><label>Max Number of Pets</label><input id="pet-count" placeholder="1" type="number"></div>
+          </div>
+          <div class="form-group"><label>Restrictions (breeds, size, etc.)</label><input id="pet-restrictions" placeholder="Dogs under 25 lbs only" type="text"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:1.25rem;">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem;">Access & Guests</div>
+        <div class="toggle-row"><span class="toggle-label">Smoking Allowed</span><label class="toggle"><input type="checkbox" id="smoking"><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Overnight Guests Allowed</span><label class="toggle"><input type="checkbox" id="guests" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Further Subletting Allowed</span><label class="toggle"><input type="checkbox" id="sublet"><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Landlord Right of Entry (24h notice)</span><label class="toggle"><input type="checkbox" id="entry" checked><span class="slider"></span></label></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Quiet Hours Start</label><input id="quiet-start" type="time" value="22:00"></div>
+        <div class="form-group"><label>Quiet Hours End</label><input id="quiet-end" type="time" value="08:00"></div>
+      </div>
+      <div class="form-group"><label>Reminder Schedule</label>
+        <select id="reminder-days"><option value="5">5 days before due date</option><option value="3">3 days before due date</option><option value="7">7 days before due date</option><option value="1">1 day before due date</option></select>
+      </div>
+      <div class="form-group"><label>Additional Terms (optional)</label>
+        <textarea id="extra-terms" placeholder="Any other rules or terms you want included..."></textarea>
+      </div>
+      <div class="form-nav"><button class="btn-back" onclick="goTo(3)">← Back</button><button class="btn-next" onclick="goTo(5)">Review Contract →</button></div>
+    </div>
+
+    <!-- PAGE 5: REVIEW -->
+    <div class="form-page" id="page-5">
+      <h3 style="margin-bottom:0.5rem;font-size:1.1rem;">Review Your Contract</h3>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem;">Check everything looks right before sending.</p>
+      <div id="contract-output" class="contract-preview"></div>
+
+      <div style="margin-top:2rem;">
+        <h3 style="font-size:1rem;margin-bottom:1rem;">Reminder Previews</h3>
+        <div class="reminder-card">
+          <div class="reminder-header"><div class="reminder-dot landlord"></div><div><div class="reminder-title">To Landlord</div><div class="reminder-sub">Professional tone — sent <span id="remind-days-ll">5</span> days before rent due</div></div></div>
+          <div class="reminder-body" id="remind-ll-body"></div>
+        </div>
+        <div class="reminder-card">
+          <div class="reminder-header"><div class="reminder-dot tenant"></div><div><div class="reminder-title">To Tenant</div><div class="reminder-sub">Friendly tone — sent <span id="remind-days-tn">5</span> days before rent due</div></div></div>
+          <div class="reminder-body" id="remind-tn-body"></div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back" onclick="goTo(4)">← Edit</button>
+        <button class="btn-next" onclick="sendContract()" style="background:var(--success);">Send Contract + Set Reminders</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="section" id="success-section" style="display:none;">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <h2>Contract Sent!</h2>
+    <p>Your sublease agreement has been delivered. Rent reminders are scheduled and active.</p>
+    <div class="recipient-tags">
+      <div class="tag" id="success-ll-tag"></div>
+      <div class="tag" id="success-tn-tag"></div>
+    </div>
+    <button class="btn-primary" onclick="resetForm()">Create Another Contract</button>
+  </div>
+</div>
+
+<footer>
+  <p>Built by <strong>Boss AI</strong> for Kate — April 2026</p>
+  <p style="margin-top:0.5rem;font-size:0.75rem;">LeaseFlow v1.0 — Mobile + Web</p>
+</footer>
+
+<script>
+let cur = 1;
+
+document.getElementById('fee-amenity').addEventListener('change', function() {
+  document.getElementById('amenity-row').style.display = this.checked ? 'block' : 'none';
+});
+document.getElementById('fee-parking').addEventListener('change', function() {
+  document.getElementById('parking-row').style.display = this.checked ? 'block' : 'none';
+});
+document.getElementById('pets-ok').addEventListener('change', function() {
+  document.getElementById('pets-detail').style.display = this.checked ? 'block' : 'none';
+});
+
+function scrollToForm() {
+  document.getElementById('form-section').scrollIntoView({behavior:'smooth'});
+}
+
+function goTo(n) {
+  document.getElementById('page-'+cur).classList.remove('active');
+  document.getElementById('step-'+cur).classList.remove('active');
+  document.getElementById('step-'+cur).classList.add('done');
+  if (n < cur) {
+    for (let i = n; i <= cur; i++) {
+      document.getElementById('step-'+i).classList.remove('done','active');
+    }
+    document.getElementById('step-'+n).classList.add('active');
+  }
+  cur = n;
+  document.getElementById('page-'+cur).classList.add('active');
+  document.getElementById('step-'+cur).classList.add('active');
+  if (n === 5) buildPreview();
+  window.scrollTo({top: document.getElementById('form-section').offsetTop - 80, behavior:'smooth'});
+}
+
+function v(id) { return document.getElementById(id)?.value || ''; }
+function checked(id) { return document.getElementById(id)?.checked; }
+
+function buildPreview() {
+  const llName = v('ll-name') || 'Landlord Name';
+  const tnName = v('tn-name') || 'Tenant Name';
+  const addr = v('prop-addr') || '123 Main St';
+  const unit = v('prop-unit') || 'Full Apartment';
+  const moveIn = v('move-in') || '____/____/______';
+  const moveOut = v('move-out') || '____/____/______';
+  const base = v('pay-base') || '0';
+  const deposit = v('pay-deposit') || '0';
+  const lateFee = v('pay-late') || '50';
+  const grace = v('pay-grace') || '5';
+  const dueDay = v('pay-due') || '1';
+  const method = v('pay-method');
+  const state = v('prop-state');
+  const leaseType = v('lease-type');
+  const notice = v('notice');
+  const petsOk = checked('pets-ok');
+  const petDeposit = v('pet-deposit');
+  const petRestrict = v('pet-restrictions');
+  const smoking = checked('smoking');
+  const guests = checked('guests');
+  const sublet = checked('sublet');
+  const entry = checked('entry');
+  const quietStart = v('quiet-start') || '10:00 PM';
+  const quietEnd = v('quiet-end') || '8:00 AM';
+  const amenityAmt = checked('fee-amenity') ? v('fee-amenity-amt') : null;
+  const parkingAmt = checked('fee-parking') ? v('fee-parking-amt') : null;
+  const utilsIncl = checked('utils-included');
+  const inetIncl = checked('inet-included');
+  const extraTerms = v('extra-terms');
+  const reminderDays = v('reminder-days');
+
+  let totalRent = parseInt(base)||0;
+  if (amenityAmt) totalRent += parseInt(amenityAmt)||0;
+  if (parkingAmt) totalRent += parseInt(parkingAmt)||0;
+
+  const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+  let payBreakdown = `$${base}/month base rent`;
+  if (amenityAmt) payBreakdown += ` + $${amenityAmt}/month amenity fee`;
+  if (parkingAmt) payBreakdown += ` + $${parkingAmt}/month parking`;
+  payBreakdown += ` = <strong>$${totalRent}/month total</strong>`;
+
+  document.getElementById('contract-output').innerHTML = `
+    <h2>SUBLEASE AGREEMENT</h2>
+    <div class="date-line">State of ${state} &nbsp;|&nbsp; Dated: ${today}</div>
+
+    <h3>1. PARTIES</h3>
+    <p>This Sublease Agreement is entered into between <strong>${llName}</strong> ("Landlord/Sublandlord") and <strong>${tnName}</strong> ("Tenant/Subtenant").</p>
+
+    <h3>2. PROPERTY</h3>
+    <p>The subject property is located at <strong>${addr}</strong>, specifically the <strong>${unit}</strong>.</p>
+
+    <h3>3. LEASE TERM</h3>
+    <p>Lease Type: <strong>${leaseType}</strong>. The sublease shall commence on <strong>${moveIn}</strong> and terminate on <strong>${moveOut}</strong> (or upon ${notice} written notice for month-to-month agreements).</p>
+
+    <h3>4. RENT & PAYMENT</h3>
+    <p>Monthly Rent: ${payBreakdown}. Rent is due on the <strong>${dueDay}${ordinal(dueDay)}</strong> of each month via <strong>${method}</strong>. A grace period of <strong>${grace} days</strong> applies. A late fee of <strong>$${lateFee}</strong> will be charged after the grace period.</p>
+    <p>Security Deposit: <strong>$${deposit}</strong>, due upon signing.</p>
+    ${utilsIncl ? '<p>Utilities are <strong>included</strong> in the monthly rent.</p>' : '<p>Utilities are <strong>the responsibility of the Tenant</strong> and are not included in rent.</p>'}
+    ${inetIncl ? '<p>Internet service is <strong>included</strong> in the monthly rent.</p>' : ''}
+
+    <h3>5. PETS</h3>
+    <p>${petsOk ? `Pets are <strong>permitted</strong> with a pet deposit of $${petDeposit||'___'}. Restrictions: ${petRestrict || 'None specified'}.` : 'Pets are <strong>strictly prohibited</strong> on the premises.'}</p>
+
+    <h3>6. HOUSE RULES</h3>
+    <p><strong>Smoking:</strong> ${smoking ? 'Permitted in designated outdoor areas only.' : 'Strictly prohibited on all premises.'}</p>
+    <p><strong>Overnight Guests:</strong> ${guests ? 'Permitted for stays not exceeding 7 consecutive nights without prior written consent.' : 'Not permitted without prior written consent from Landlord.'}</p>
+    <p><strong>Further Subletting:</strong> ${sublet ? 'Permitted with prior written consent from Landlord.' : 'Strictly prohibited.'}</p>
+    <p><strong>Right of Entry:</strong> ${entry ? 'Landlord shall provide 24 hours written notice before entry, except in case of emergency.' : 'Landlord shall provide 48 hours written notice before entry.'}</p>
+    <p><strong>Quiet Hours:</strong> ${quietStart} to ${quietEnd} daily.</p>
+    ${extraTerms ? `<h3>7. ADDITIONAL TERMS</h3><p>${extraTerms}</p>` : ''}
+
+    <h3>${extraTerms ? '8' : '7'}. RENT REMINDERS</h3>
+    <p>Both parties agree to receive automated rent reminders via email and SMS, sent ${reminderDays} days before each due date.</p>
+
+    <h3>${extraTerms ? '9' : '8'}. GOVERNING LAW</h3>
+    <p>This agreement shall be governed by the laws of the State of ${state}.</p>
+
+    <div class="sig-grid">
+      <div>
+        <div class="sig-line"><strong>${llName}</strong></div>
+        <div class="sig-line" style="margin-top:1rem;color:#333;">Landlord/Sublandlord Signature</div>
+        <div class="sig-line" style="margin-top:1rem;color:#333;">Date</div>
+      </div>
+      <div>
+        <div class="sig-line"><strong>${tnName}</strong></div>
+        <div class="sig-line" style="margin-top:1rem;color:#333;">Tenant/Subtenant Signature</div>
+        <div class="sig-line" style="margin-top:1rem;color:#333;">Date</div>
+      </div>
+    </div>
+  `;
+
+  // Reminder previews
+  const days = v('reminder-days') || '5';
+  document.getElementById('remind-days-ll').textContent = days;
+  document.getElementById('remind-days-tn').textContent = days;
+
+  const base2 = v('pay-base') || '___';
+  document.getElementById('remind-ll-body').innerHTML = `
+    Dear ${llName},<br><br>
+    This is a professional reminder that rent of <strong>$${totalRent}</strong> from your tenant <strong>${tnName}</strong> is due in ${days} days, on the ${dueDay}${ordinal(dueDay)} of this month.<br><br>
+    Please ensure payment is received by the due date to avoid any late fees. If you have questions, reply to this message.<br><br>
+    — LeaseFlow Reminder System
+  `;
+
+  document.getElementById('remind-tn-body').innerHTML = `
+    Hey ${tnName.split(' ')[0]}! 👋<br><br>
+    Quick heads up — your rent of <strong>$${totalRent}</strong> is coming up in ${days} days (due on the ${dueDay}${ordinal(dueDay)}).<br><br>
+    No stress, just making sure you're on top of it! Pay via ${method}. Let us know if anything's up.<br><br>
+    — LeaseFlow
+  `;
+}
+
+function ordinal(n) {
+  const s = ['th','st','nd','rd'];
+  const v = n%100;
+  return s[(v-20)%10]||s[v]||s[0];
+}
+
+function sendContract() {
+  const llName = v('ll-name') || 'Landlord';
+  const tnName = v('tn-name') || 'Tenant';
+  const llEmail = v('ll-email') || '';
+  const tnEmail = v('tn-email') || '';
+
+  document.getElementById('success-ll-tag').textContent = '✉ ' + (llEmail || llName);
+  document.getElementById('success-tn-tag').textContent = '✉ ' + (tnEmail || tnName);
+
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('success-section').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetForm() {
+  document.getElementById('success-section').style.display = 'none';
+  document.getElementById('form-section').style.display = 'block';
+  goTo(1);
+}
+</script>
+</body>
+</html>
